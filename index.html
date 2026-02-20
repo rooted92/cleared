@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Family Payment Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="glow-orb a"></div>
+<div class="glow-orb b"></div>
+<div class="glow-orb c"></div>
+
+<nav>
+  <div class="wrap nav-inner">
+    <div>
+      <div class="nav-brand">💸 PayPlan</div>
+      <div class="nav-sub">Family Payment Planner</div>
+    </div>
+    <div class="nav-pills">
+      <div class="nav-pill active" onclick="showPage('dashboard')">Dashboard</div>
+      <div class="nav-pill" onclick="showPage('goals')">Goals &amp; Budget</div>
+      <div class="nav-pill" onclick="showPage('plan')">Payment Plan</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div class="page active" id="page-dashboard">
+<div class="wrap">
+  <div class="sec-head anim" style="margin-top:8px">
+    <div class="sec-label">Overview</div>
+    <div class="sec-title">Your Family's<br>Financial Picture</div>
+    <div class="sec-desc">Track progress across all your goals at a glance.</div>
+  </div>
+  <div class="summary-grid anim anim-d1" id="dashStats"></div>
+  <div class="card anim anim-d2">
+    <div class="card-head"><span class="card-label">Progress by Goal</span></div>
+    <div class="progress-list" id="dashProgress"></div>
+  </div>
+  <div class="card anim anim-d3">
+    <div class="card-head"><span class="card-label">Quick Actions</span></div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-primary" onclick="openAddModal()">＋ Add New Debt / Goal</button>
+      <button class="btn btn-secondary" onclick="showPage('plan')">View Payment Plan →</button>
+      <button class="btn btn-secondary" onclick="window.print()">⎙ Print / PDF</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════ GOALS & BUDGET ═══════════ -->
+<div class="page" id="page-goals">
+<div class="wrap">
+  <div class="sec-head anim">
+    <div class="sec-label">Setup</div>
+    <div class="sec-title">Goals &amp; Budget</div>
+    <div class="sec-desc">Add, edit, or remove debts and savings goals. Changes auto-recalculate your plan.</div>
+  </div>
+  <div class="card anim anim-d1">
+    <div class="card-head"><span class="card-label">Budget &amp; Timeline</span></div>
+    <div class="budget-grid">
+      <div class="stat-card">
+        <div class="stat-label">Monthly Budget</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="color:var(--muted);font-size:18px;font-family:'Syne',sans-serif">$</span>
+          <input class="styled-input" id="budgetInput" type="number" value="2500" min="1"
+            oninput="recalculate()" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;max-width:160px"/>
+        </div>
+        <div class="stat-sub">Total per month across all goals</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Plan Start</div>
+        <input class="styled-input" id="startMonthInput" type="month" value="2026-03" oninput="recalculate()" style="font-size:15px"/>
+        <div class="stat-sub">First payment month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Plan End</div>
+        <input class="styled-input" id="endMonthInput" type="month" value="2026-12" oninput="recalculate()" style="font-size:15px"/>
+        <div class="stat-sub">Target completion date</div>
+      </div>
+    </div>
+  </div>
+  <div class="card anim anim-d2">
+    <div class="card-head">
+      <span class="card-label">Debts &amp; Savings Goals</span>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()">＋ Add New</button>
+    </div>
+    <div id="alertArea"></div>
+    <div class="goals-list" id="goalsList"></div>
+    <div class="btn-row">
+      <button class="btn btn-success" onclick="recalculate();showToast('✓ Plan recalculated!')">↻ Regenerate Plan</button>
+      <button class="btn btn-secondary" onclick="showPage('plan')">View Plan →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════ PAYMENT PLAN ═══════════ -->
+<div class="page" id="page-plan">
+<div class="wrap">
+  <div class="sec-head anim">
+    <div class="sec-label">Schedule</div>
+    <div class="sec-title">Month-by-Month Plan</div>
+    <div class="sec-desc">Check off months as you pay them. Progress updates automatically on your dashboard.</div>
+  </div>
+  <div id="planAlert"></div>
+  <div class="card anim anim-d1">
+    <div class="card-head">
+      <span class="card-label">Payment Schedule</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="window.print()">⎙ Print</button>
+        <button class="btn btn-secondary btn-sm" onclick="recalculate();showToast('↻ Refreshed')">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="planHead"></tr></thead>
+        <tbody id="planBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════ MODAL ═══════════ -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modalTitle">Add New Goal</div>
+    <div class="modal-desc">This will be added to your plan immediately.</div>
+    <div class="modal-fields">
+      <div>
+        <div class="modal-field-label">Type</div>
+        <div class="toggle-row">
+          <div class="toggle-opt sel-debt" id="typeDebt" onclick="setModalType('debt')">💳 Debt / Repayment</div>
+          <div class="toggle-opt" id="typeSavings" onclick="setModalType('savings')">🏦 Savings Goal</div>
+        </div>
+      </div>
+      <div>
+        <div class="modal-field-label">Name</div>
+        <input class="styled-input" id="modalName" placeholder="e.g. Car Loan, Vacation Fund"/>
+      </div>
+      <div>
+        <div class="modal-field-label">Total Amount ($)</div>
+        <input class="styled-input" id="modalAmount" type="number" placeholder="e.g. 3000" min="1"/>
+      </div>
+      <div>
+        <div class="modal-field-label">Priority <span style="color:var(--muted);font-size:10px;text-transform:none;letter-spacing:0">(1 = paid first, debts only)</span></div>
+        <input class="styled-input" id="modalPriority" type="number" placeholder="e.g. 3" min="1" max="20"/>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-primary" onclick="saveModal()">Save &amp; Update Plan</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
